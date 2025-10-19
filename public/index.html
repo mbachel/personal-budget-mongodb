@@ -109,6 +109,15 @@
                 Putting them side-by-side didn't look right to me
             -->
             <div class="charts">
+                <div class="add-budget">
+                    <h3>Add a Budget Item</h3>
+                    <form id="add-budget-form">
+                        <input type="text" id="title" placeholder="Title" required>
+                        <input type="number" id="budget" placeholder="Budget Amount" required>
+                        <input type="color" id="color" value="#ff0000" required>
+                        <button type="submit">Add</button>
+                    </form>
+                </div>
                 <article>
                     <h2>Budget Chart</h2>
                     <p>
@@ -147,15 +156,7 @@
                 datasets: [
                     {
                         data: [],
-                        backgroundColor: [
-                            '#ffcd56',
-                            '#ff6384',
-                            '#36a2eb',
-                            '#fd6b19',
-                            '#4bc0c0',
-                            '#9966ff',
-                            '#8bc34a',
-                        ]
+                        backgroundColor: []
                     }
                 ],
                 labels: []
@@ -170,11 +171,12 @@
         }
 
         function getBudget() {
-            axios.get('/budget')
+            axios.get('http://localhost:3000/budget')
             .then(function (res) {
-                for (var i = 0; i < res.data.myBudget.length; i++) {
-                    dataSource.datasets[0].data[i] = res.data.myBudget[i].budget;
-                    dataSource.labels[i] = res.data.myBudget[i].title;
+                for (var i = 0; i < res.data.length; i++) {
+                    dataSource.datasets[0].data[i] = res.data[i].budget;
+                    dataSource.datasets[0].backgroundColor[i] = res.data[i].color;
+                    dataSource.labels[i] = res.data[i].title;
                 }
                 createChart();
                 color.domain(dataSource.labels);
@@ -182,7 +184,39 @@
             });
         }
 
-        getBudget();
+        document.addEventListener('DOMContentLoaded', () => {
+            getBudget();
+
+            const addBudgetForm = document.getElementById('add-budget-form');
+
+            addBudgetForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const title = document.getElementById('title').value;
+                const budget = document.getElementById('budget').value;
+                const color = document.getElementById('color').value;
+
+                const newBudgetItem = {
+                    title: title,
+                    budget: budget,
+                    color: color
+                };
+
+                axios.post('http://localhost:3000/budget', newBudgetItem)
+                    .then((res) => {
+                        console.log('Item added', res.data);
+
+                        addBudgetForm.reset();
+
+                        getBudget();
+                    })
+                    .catch((err) => {
+                        const errorMsg = err.response ? err.response.data.error : err.message;
+                        console.log(errorMsg);
+                        alert('Error adding budget item: ' + errorMsg);
+                    });
+            })
+        })
 
         //This is for the D3JS chart
         var svg = d3.select("#d3chart")

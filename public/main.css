@@ -139,3 +139,28 @@ polyline {
     stroke-width: 2px;
     fill: none;
 }
+
+.add-budget, #title, #budget, #color, button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+#title, #budget {
+    padding: 10px;
+    margin: 10px;
+}
+
+#color, button {
+    margin: auto;
+}
+
+button {
+    margin-top: 10px;
+    padding: 10px 20px;
+    background-color: #4d5791;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
